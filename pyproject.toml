@@ -1,0 +1,10 @@
+[project]
+name = "audit-contract-extract"
+version = "0.1.0"
+description = "借款合同关键信息提取：文本层优先，扫描件用本地 RapidOCR；提取借款人、金额、利率、期限等字段。"
+requires-python = ">=3.12"
+dependencies = ["pandas>=2.0", "openpyxl>=3.1", "pymupdf>=1.24"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+addopts = "-q"

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "contract-extract",
+  "name": "借款合同关键信息提取",
+  "version": "0.1.0",
+  "kind": "tool",
+  "api_version": "1",
+  "protocol": "jsonrpc-stdio",
+  "entry": "python -m contract_plugin",
+  "tools": [
+    "contract-extract"
+  ],
+  "skills": [
+    "contract-extract"
+  ],
+  "description": "本地提取借款合同关键字段：文本层优先，扫描件 RapidOCR；金额/日期/利率/期限交叉校验，人工复核。",
+  "compatibility": {
+    "shell": ">=0.1.0",
+    "engine": ">=0.1.0",
+    "sdk": ">=1.0.0"
+  },
+  "permissions": {
+    "filesystem": {
+      "read": [
+        "project:input",
+        "project:workpapers"
+      ],
+      "write": [
+        "project:output",
+        "project:evidence"
+      ]
+    },
+    "network": {
+      "domains": []
+    },
+    "external_apps": [],
+    "shell": false
+  },
+  "resources": {
+    "timeout_sec": 300,
+    "memory_mb": 4096,
+    "concurrency": 1
+  }
+}
