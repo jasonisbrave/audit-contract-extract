@@ -6,14 +6,14 @@
   "kind": "tool",
   "api_version": "1",
   "protocol": "jsonrpc-stdio",
-  "entry": "python -m contract_plugin",
+  "entry": "rust\\target\\release\\contract-extract.exe",
   "tools": [
     "contract-extract"
   ],
   "skills": [
     "contract-extract"
   ],
-  "description": "本地提取借款合同关键字段：文本层优先，扫描件 RapidOCR；金额/日期/利率/期限交叉校验，人工复核。",
+  "description": "本地提取借款合同关键字段：文本层优先，扫描件使用内嵌 PP-OCRv6 模型与纯 Rust ONNX 推理；输出字段/页码/原文片段/置信度及人工复核表，不联网、不依赖 Python。",
   "compatibility": {
     "shell": ">=0.1.0",
     "engine": ">=0.1.0",

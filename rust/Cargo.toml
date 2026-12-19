@@ -1,0 +1,38 @@
+[package]
+name = "contract-extract"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+description = "借款合同关键信息提取：文本层优先，扫描件本地 PP-OCR（纯 Rust 推理），输出字段、页码、原文片段与人工复核表。"
+
+[lib]
+name = "contract_extract"
+path = "src/lib.rs"
+
+[[bin]]
+name = "contract-extract"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tiff"] }
+pdf-inspector = "1.27"
+pure-onnx-ocr = "0.3.2"
+regex = "1"
+rust_xlsxwriter = "0.106"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+thiserror = "2"
+hayro = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
+
+# tract（纯 Rust ONNX 推理）在未优化构建下过慢，测试时也优化依赖。
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2

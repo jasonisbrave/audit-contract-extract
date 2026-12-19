@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","id":1,"method":"describe"}
+{"jsonrpc":"2.0","id":2,"method":"selfcheck"}
+{"jsonrpc":"2.0","id":3,"method":"run","params":{"job":{"job_id":"sample","inputs":[{"kind":"contract_file","path":"rust/tests/fixtures/sample_contract.pdf"}],"params":{"ocr_mode":"auto"},"out_dir":"rust/target/sample-out"}}}
+{"jsonrpc":"2.0","id":4,"method":"shutdown"}

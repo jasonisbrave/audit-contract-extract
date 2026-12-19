@@ -1,6 +1,6 @@
 ---
 name: contract-extract
-description: "借款合同关键信息提取：文本层优先，扫描件用本地 RapidOCR；提取借款人/出借人/金额/利率/期限/日期/用途/担保并交叉校验，输出人工复核表。首版只做借款合同。"
+description: "借款合同关键信息提取：文本层优先，扫描件用本地内嵌 PP-OCRv6（纯 Rust ONNX 推理）；提取借款人/出借人/金额大小写/利率/期限/日期/用途/担保并校验缺失字段，输出人工复核表。首版只做借款合同。"
 version: 0.1.0
 triggers: "借款合同, 合同提取, 扫描件, OCR, 借款金额, 利率, 合同期限, 担保"
 business_types: ["annual", "internal-control"]
@@ -9,6 +9,9 @@ hide: false
 ---
 
 # 借款合同关键信息提取
+
+本技能由独立 Rust 可执行文件 `contract-extract` 提供，通过 JSON-RPC stdio 调用；本地运行，
+不联网、不调用云 OCR 或外部 LLM，运行时不依赖 Python。
 
 ## 适用场景
 
@@ -25,15 +28,15 @@ hide: false
 ## 工作流
 
 1. 确认合同文件、字段方案（首版 `loan_contract_v1`）、是否扫描件。
-2. 默认 `ocr_mode=auto`：有文本层直接读；没有文本层才渲染 + RapidOCR。
+2. 默认 `ocr_mode=auto`：有文本层直接读；没有文本层才渲染 + 本地 PP-OCRv6 OCR。
 3. 运行 `contract-extract`，检查“字段”页：金额/利率/起止日/借款人/出借人。
 4. **逐项对原文复核**；低置信度/缺失字段列“未识别”，回到原件补。
 5. 金额大小写、利率、起止日做交叉校验；与账面/函证核对后写入底稿。
-6. 结果表和合同原件交 AttachLink 挂附件；保留源文件 SHA-256。
+6. 结果表（`result.xlsx`）与合同原件一并归档；保留源文件 SHA-256。
 
 ## 输入
 
-- PDF（文本层或扫描件）、PNG/JPG；
+- PDF（文本层或扫描件）、PNG/JPG/BMP/TIF/TIFF；
 - 单份合同，默认最多 50 页；多份合同分别跑；
 - 参数：`ocr_mode`（auto/text_layer_only/force_ocr）、`dpi`、`max_pages`、`min_confidence`。
 
@@ -54,8 +57,9 @@ hide: false
 
 ## 失败处理
 
-- 扫描件且未安装 RapidOCR：明确报“本地 OCR 不可用”，不转云；
+- 扫描件且本地 OCR 不可用（模型/运行时缺失或初始化失败）：明确报“本地 OCR 不可用”，不转云；
 - 文本层为空且 `text_layer_only`：提示改用 auto/force_ocr；
 - 页数超限：提示拆分合同；
 - 字段缺失：列“未识别”，不猜；
-- 金额/日期格式异常：保留原文，标注“需人工确认”。
+- 金额/日期格式异常：保留原文，标注“需人工确认”；
+- 加密/损坏 PDF、不支持的文件格式：直接报错，不尝试绕过。
